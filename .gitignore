@@ -1,0 +1,9 @@
+# Raw data stays on this laptop only
+data/raw/
+
+# Passwords and private settings
+.env
+
+# Temporary files created by Jupyter and Python
+.ipynb_checkpoints/
+__pycache__/

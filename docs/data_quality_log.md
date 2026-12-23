@@ -52,6 +52,71 @@ Each finding shows the evidence, the reason and the planned action for Stage 3 (
 
 **Why it matters:** missing matches would silently drop or blank rows. Use left joins from orders and check row counts after each join.
 
-## Rules 3 to 7
+## Rule 3: Data types
 
-To be completed.
+- 10 date columns across 5 tables are stored as text and must be converted.
+- Prices, zip codes and IDs are already the right type.
+
+| Table | Column(s) | Current type | Should be | Action |
+| --- | --- | --- | --- | --- |
+| orders | order_purchase_timestamp, order_approved_at, order_delivered_carrier_date, order_delivered_customer_date, order_estimated_delivery_date | str | datetime64 | Convert with `pd.to_datetime` |
+| items | shipping_limit_date | str | datetime64 | Convert with `pd.to_datetime` |
+| reviews | review_creation_date, review_answer_timestamp | str | datetime64 | Convert with `pd.to_datetime` |
+| leads | first_contact_date | str | datetime64 | Convert with `pd.to_datetime` |
+| deals | won_date | str | datetime64 | Convert with `pd.to_datetime` |
+| items, payments, deals | price, freight_value, payment_value, declared_monthly_revenue | float64 | float64 | Correct (money has decimals) |
+| customers, sellers, geolocation | zip_code_prefix | str | str | Correct (keeps leading zeros) |
+| products | photos_qty, name/description length, weight, size | float64 | float64 | Correct (float because of blanks) |
+| deals | has_company, has_gtin | object | bool | No action: columns will be dropped |
+
+**Why it matters:** delivery time and lateness need date maths, which only works on datetime columns.
+
+## Rule 4: Blanks and why
+
+- sellers, customers, items, payments, geolocation and translations have no blanks.
+- Orders date blanks were checked against order_status: only a few affect delivered orders (our scope).
+
+| Table | Column | Blanks | % | Why | Decision |
+| --- | --- | --- | --- | --- | --- |
+| orders | order_approved_at | 160 | 0.2% | Canceled 141, created 5, delivered 14 | Keep blank; approval time not used |
+| orders | order_delivered_carrier_date | 1,783 | 1.8% | Mostly not delivered; 2 delivered | Keep blank; 2 delivered excluded from seller vs carrier split (Q3) |
+| orders | order_delivered_customer_date | 2,965 | 3.0% | Mostly not delivered; 8 delivered | Keep blank; 8 delivered excluded from lateness (Q1, Q2) |
+| reviews | review_comment_title | 87,656 | 88.3% | Title is optional | Keep blank (valid answer) |
+| reviews | review_comment_message | 58,247 | 58.7% | Comment is optional | Keep blank; add `has_comment` flag |
+| products | category, name length, description length, photos | 610 | 1.9% | Product info not filled in | Category: fill "unknown"; others keep blank |
+| products | weight, length, height, width | 2 | 0.01% | Dimensions not recorded | Keep blank |
+| leads | origin | 60 | 0.8% | Lead source not recorded | Fill "unknown" |
+| deals | has_company, has_gtin, average_stock, declared_product_catalog_size | 773–779 | ~92% | Optional form fields, mostly skipped | Drop columns |
+| deals | lead_behaviour_profile | 177 | 21.0% | Not assessed for some leads | Fill "unknown" |
+| deals | business_type, lead_type, business_segment | 10 / 6 / 1 | ≤1.2% | Not recorded | Fill "unknown" |
+
+**Rules used:** never fill dates or numbers with 0 (blank = unknown; pandas skips NaN in calculations). Keep rows and exclude them only from the calculations that need the missing value.
+
+## Rule 5: Ranges and outliers
+
+**Check:** Are number values possible, and are there extreme values?
+**Result:** Most values are valid. High outliers are real (expensive products, big orders), so they are kept and the median is used instead of the mean. Only impossible values are fixed.
+
+| Table | What we found | Action |
+|---|---|---|
+| items | Price is strongly right-skewed (median 75, mean 121). 383 items (0.3%) have freight 0, likely seller free shipping, mostly from 4 sellers. | Keep; use median |
+| products | 4 products weigh 0 g (impossible). | Set to blank in Stage 3 |
+| payments | 2 payments have 0 instalments (impossible). 9 payments of 0 are mostly vouchers. | Set the 2 to blank; keep the rest |
+| reviews | All scores are 1 to 5. Most are 5 (median 5, mean 4.1). | Keep; compare median and % of 1–2 stars |
+| deals | Seller revenue is self-declared and mostly 0. | Not used in Q1–Q5 |
+| geolocation | 42 of 1,000,163 rows (0.004%) are outside Brazil. | Remove in Stage 3 |
+
+## Rule 6: Categories
+
+**Check:** Are the category columns used in Q1–Q5 clean (no odd values, spelling or case differences)?
+**Result:** All clean. No fixes needed except the 2 untranslated categories.
+
+| Column | What we found | Action |
+|---|---|---|
+| order_status | 8 valid values; 96,478 delivered (97%) | Keep; analyse delivered only |
+| customer_state | 27 valid codes (26 states + DF) | No action |
+| seller_state | 23 valid codes (sellers are not in every state) | No action |
+| product_category_name | 73 categories; 2 have no English translation | Fill translation in Stage 3 |
+
+
+

@@ -124,4 +124,23 @@ Each finding shows the evidence, the reason and the planned action for Stage 3 (
 **Result:** All 11 tables use snake_case names (lowercase with underscores, no spaces), the common standard in Python and SQL. 2 typos in products: product_name_lenght and product_description_lenght. **Action:** rename to "...length" in Stage 3.
 
 
+# Stage 3: Cleaning applied
+
+| # | Table | Fix | Result |
+|---|---|---|---|
+| 1 | orders | 5 date columns → datetime | Blanks unchanged (160 / 1,783 / 2,965) |
+| 2 | items | shipping_limit_date → datetime | Done |
+| 3 | reviews | 2 date columns → datetime | Done |
+| 4 | products | Renamed 2 "lenght" columns → "length" | Done |
+| 5 | products | Weight 0 g → blank | 4 products; 6 blanks in total |
+| 6 | products | Blank category → "unknown" | 610 products |
+| 7 | translations | Added pc_gamer, portateis_cozinha_e_preparadores_de_alimentos, unknown | 71 → 74 rows |
+| 8 | products | Join English category names | Done in the Combine step |
+| 9 | payments | Instalments 0 → blank | 2 rows |
+| 10 | geolocation | Removed rows outside Brazil | 42 rows |
+| 11 | geolocation | Removed exact duplicate rows (lookup table, no information lost) | 261,822 rows; 738,299 left |
+
+All other used tables: 0 exact duplicates.
+
+
 

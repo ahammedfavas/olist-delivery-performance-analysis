@@ -118,5 +118,10 @@ Each finding shows the evidence, the reason and the planned action for Stage 3 (
 | seller_state | 23 valid codes (sellers are not in every state) | No action |
 | product_category_name | 73 categories; 2 have no English translation | Fill translation in Stage 3 |
 
+## Rule 7: Column names
+
+**Check:** Are column names clear, consistent and spelled correctly?
+**Result:** All 11 tables use snake_case names (lowercase with underscores, no spaces), the common standard in Python and SQL. 2 typos in products: product_name_lenght and product_description_lenght. **Action:** rename to "...length" in Stage 3.
+
 
 

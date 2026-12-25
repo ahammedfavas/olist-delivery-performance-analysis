@@ -155,5 +155,20 @@ All other used tables: 0 exact duplicates.
 | Carrier date before approval | 1,359 (~1.4%) | Kept: no analysis uses approval → carrier time |
 | Delivered before carrier date | 23 | Rows kept for Q1–Q2; carrier_days set to blank (NaN) in Features so Q3 is not distorted |
 
+## Stage 3: Features created
+
+| Column | Table | How | For |
+|---|---|---|---|
+| is_late | orders | delivery day > estimated date (dates only, time removed); blank if not delivered | Q1, Q2, Q4 |
+| delivery_days | orders | delivered − purchase, in days | Q1 |
+| days_late | orders | delivery day − estimated date, in days (negative = early) | Q1, Q2 |
+| purchase_month | orders | first day of the purchase month | Q1 |
+| in_full_months | orders | True for Jan 2017 – Aug 2018 (349 orders False) | Q1 |
+| carrier_days | orders | delivered − carrier pickup, in days; 23 negative values set to blank | Q3 |
+| freight_share | items | freight_value ÷ price | Q5 |
+| seller_late | after Combine | carrier pickup > shipping limit date | Q3 |
+
+**Note:** order_estimated_delivery_date has no time (all 00:00), so is_late and days_late compare calendar dates only.
+
 
 

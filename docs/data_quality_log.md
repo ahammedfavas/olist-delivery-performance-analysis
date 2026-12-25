@@ -142,5 +142,18 @@ Each finding shows the evidence, the reason and the planned action for Stage 3 (
 
 All other used tables: 0 exact duplicates.
 
+## Stage 3: Date checks
+
+**Time coverage:** Orders run from 4 Sep 2016 to 17 Oct 2018. Sep–Dec 2016 and Sep–Oct 2018 are incomplete (very few orders; Nov 2016 has none).
+**Decision:** The Q1 monthly trend uses only the 20 full months, Jan 2017 – Aug 2018 (filtered, not deleted). All orders stay for Q2–Q5.
+
+**Date order** (purchase → approved → carrier → delivered):
+
+| Check | Orders | Decision |
+|---|---|---|
+| Approved before purchase | 0 | No action |
+| Carrier date before approval | 1,359 (~1.4%) | Kept: no analysis uses approval → carrier time |
+| Delivered before carrier date | 23 | Rows kept for Q1–Q2; carrier_days set to blank (NaN) in Features so Q3 is not distorted |
+
 
 

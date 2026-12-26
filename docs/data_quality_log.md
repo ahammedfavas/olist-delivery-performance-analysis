@@ -1,7 +1,6 @@
 # Data quality log
 
-Profiling of 11 tables (Olist e-commerce + marketing funnel) in `python/01_etl_cleaning.ipynb`.
-Each finding shows the evidence, the reason and the planned action for Stage 3 (Clean).
+Profiling of 11 tables (Olist e-commerce + marketing funnel) in `python/01_extract_profile.ipynb`; cleaning, features, validation and save in `python/02_transform.ipynb`.
 
 ## Table sizes (starting counts)
 
@@ -166,7 +165,7 @@ All other used tables: 0 exact duplicates.
 | in_full_months | orders | True for Jan 2017 – Aug 2018 (349 orders False) | Q1 |
 | carrier_days | orders | delivered − carrier pickup, in days; 23 negative values set to blank | Q3 |
 | freight_share | items | freight_value ÷ price | Q5 |
-| seller_late | after Combine | carrier pickup > shipping limit date | Q3 |
+| seller_late | built in SQL (needs items + orders) | carrier pickup > shipping limit date | Q3 |
 
 **Note:** order_estimated_delivery_date has no time (all 00:00), so is_late and days_late compare calendar dates only.
 
@@ -183,6 +182,22 @@ All other used tables: 0 exact duplicates.
 | Date | Change | Reason |
 |---|---|---|
 | 26 Dec 2026 | Added Q6–Q7 and Brazilian holiday data | Date checks showed a strong order peak in Nov 2017 (Black Friday), so peak periods and holidays may affect lateness |
+
+
+## Stage 3: Enrich (holidays, added for Q6–Q7)
+
+| Check | Result |
+|---|---|
+| Source | Python `holidays` library: 27 national public holidays 2016–2018 (9 per year) |
+| Carnival | Not in the default list ("optional" holiday); 6 Carnival days (Mon–Tue) added as Brazil's biggest break |
+| Final table | 33 dates, 2016-01-01 to 2018-12-25; 0 blanks, 0 duplicate dates (safe to join) |
+| Cleaning | None needed |
+
+## Stage 3: Save
+
+9 tables saved to data/processed/: orders, items, payments, reviews, products, translations, customers, sellers, holidays.
+Not saved (not used in Q1–Q7): geolocation, marketing funnel (leads, deals).
+Joins (master and order_items views) are done in SQL.
 
 
 

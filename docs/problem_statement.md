@@ -44,7 +44,7 @@ Head of Operations (Q1, Q3, Q6, Q7) · Seller Success team (Q4) · Customer Expe
 
 **Data sources:**
 - [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (Kaggle, anonymised): 9 linked tables of orders, sellers, customers and reviews
-- Brazilian public holidays 2016–2018 (Python `holidays` library) and the Black Friday 2017 week: used for Q6–Q7
+- Brazilian public holidays 2016–2018 ([Python `holidays` library](https://pypi.org/project/holidays/)) and the Black Friday 2017 week: used for Q6–Q7
 - Considered but not used: Olist Marketing Funnel (seller recruitment data). Profiling showed it is not needed for any question.
 
 ## Change log

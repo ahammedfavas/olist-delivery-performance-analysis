@@ -170,5 +170,20 @@ All other used tables: 0 exact duplicates.
 
 **Note:** order_estimated_delivery_date has no time (all 00:00), so is_late and days_late compare calendar dates only.
 
+## Stage 3: Validate
+
+| Check | Result |
+|---|---|
+| Unique keys in lookup tables (orders, customers, products, sellers, translations) | 0 duplicates in all 5: safe to join in SQL |
+| Fact tables (items, payments, reviews) | order_id repeats by design. Reviews: 551 extra rows from orders with 2+ reviews; only the latest review per order is kept in SQL |
+| Row counts after cleaning | Unchanged for all tables (translations: 3 rows added on purpose, 71 → 74) |
+
+
+## Change log
+| Date | Change | Reason |
+|---|---|---|
+| 26 Dec 2026 | Added Q6–Q7 and Brazilian holiday data | Date checks showed a strong order peak in Nov 2017 (Black Friday), so peak periods and holidays may affect lateness |
+
+
 
 

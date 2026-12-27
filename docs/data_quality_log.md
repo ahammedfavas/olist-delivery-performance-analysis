@@ -199,6 +199,13 @@ All other used tables: 0 exact duplicates.
 Not saved (not used in Q1–Q7): geolocation, marketing funnel (leads, deals).
 Joins (master and order_items views) are done in SQL.
 
+## Stage 4: Load (python/03_load.ipynb)
+
+| Check | Result |
+|---|---|
+| Target | PostgreSQL 18.6, database olist_db; connection details read from .env (not in GitHub) |
+| Method | pandas `to_sql` with `if_exists="replace"` (safe to re-run); dates re-parsed on read, is_late as boolean |
+| Row counts (Python vs PostgreSQL) | All 9 match: orders 99,441 · items 112,650 · payments 103,886 · reviews 99,224 · products 32,951 · translations 74 · customers 99,441 · sellers 3,095 · holidays 33 |
 
 
 

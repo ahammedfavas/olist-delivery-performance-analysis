@@ -207,5 +207,17 @@ Joins (master and order_items views) are done in SQL.
 | Method | pandas `to_sql` with `if_exists="replace"` (safe to re-run); dates re-parsed on read, is_late as boolean |
 | Row counts (Python vs PostgreSQL) | All 9 match: orders 99,441 · items 112,650 · payments 103,886 · reviews 99,224 · products 32,951 · translations 74 · customers 99,441 · sellers 3,095 · holidays 33 |
 
+## Stage 5: SQL views and validation (sql/)
+
+| View | Grain | Check | Result |
+|---|---|---|---|
+| order_items_summary | 1 row per order (from items) | rows = unique orders | 98,666 = 98,666 |
+| order_reviews_latest | 1 row per order (latest review, ROW_NUMBER) | rows = unique orders | 98,673 = 98,673 (551 older reviews dropped) |
+| master | 1 row per order (orders + customers + both summaries, LEFT JOIN on orders) | rows = unique orders = orders table | 99,441 = 99,441 |
+| master: expected gaps | | blanks after LEFT JOIN | no state 0 · no items 775 · no review 768 |
+| master: seller_late | carrier handover after shipping_limit_date | TRUE / FALSE / blank | 8,849 / 88,808 / 1,784 (blank = no carrier date or no items) |
+
+Payments not used: no question (Q1–Q7) needs it.
+
 
 

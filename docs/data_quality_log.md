@@ -123,7 +123,7 @@ Profiling of 11 tables (Olist e-commerce + marketing funnel) in `python/01_extra
 **Result:** All 11 tables use snake_case names (lowercase with underscores, no spaces), the common standard in Python and SQL. 2 typos in products: product_name_lenght and product_description_lenght. **Action:** rename to "...length" in Stage 3.
 
 
-# Stage 3: Cleaning applied
+## Stage 3: Cleaning applied
 
 | # | Table | Fix | Result |
 |---|---|---|---|
@@ -207,7 +207,7 @@ Joins (master and order_items views) are done in SQL.
 | Method | pandas `to_sql` with `if_exists="replace"` (safe to re-run); dates re-parsed on read, is_late as boolean |
 | Row counts (Python vs PostgreSQL) | All 9 match: orders 99,441 · items 112,650 · payments 103,886 · reviews 99,224 · products 32,951 · translations 74 · customers 99,441 · sellers 3,095 · holidays 33 |
 
-## Stage 5: SQL views and validation (sql/)
+# Stage 5: SQL views and validation (sql/01_build_views.sql)
 
 | View | Grain | Check | Result |
 |---|---|---|---|
@@ -216,8 +216,19 @@ Joins (master and order_items views) are done in SQL.
 | master | 1 row per order (orders + customers + both summaries, LEFT JOIN on orders) | rows = unique orders = orders table | 99,441 = 99,441 |
 | master: expected gaps | | blanks after LEFT JOIN | no state 0 · no items 775 · no review 768 |
 | master: seller_late | carrier handover after shipping_limit_date | TRUE / FALSE / blank | 8,849 / 88,808 / 1,784 (blank = no carrier date or no items) |
+| order_items | 1 row per item (items + products + translations + sellers + master, LEFT JOIN on items) | rows = items table; blank categories | 112,650 = 112,650; 0 blank categories (filled during Python cleaning) |
 
 Payments not used: no question (Q1–Q7) needs it.
+
+## Stage 6: Analysis checks (sql/02_analysis_q1_q7.sql)
+
+| Question | Filters / definition | Sense check | Result |
+|---|---|---|---|
+| Q1 late rate & monthly trend | Delivered orders only (is_late not blank); late = delivered on a later calendar day than promised; monthly trend uses full months only (Jan 2017 – Aug 2018) | delivered orders = 99,441 − 2,965 blanks; 20 months; all late % between 0 and 100 | 96,476 delivered, 6,535 late (6.8%); monthly 1.2%–19.0% |
+
+| Q2 reviews: late vs on-time | Delivered orders with a review (is_late and review_score not blank); latest review per order; low review = 1–2 stars | 89,448 + 6,382 = 95,830 = 96,476 delivered − 646 without a review; scores between 1 and 5 | On-time: avg 4.29, 9.3% low · Late: avg 2.27, 62.4% low |
+
+| Q3 seller vs carrier delay | Seller late = handed to carrier after shipping_limit_date; (a) late orders split by seller_late; (b) delivered orders with known seller_late | (a) 1 + 4,720 + 1,814 = 6,535 late orders (matches Q1); (b) 87,762 + 8,713 = 96,475 = 96,476 − 1 unknown | (a) 72.2% of late orders had an on-time seller, 27.8% a late seller · (b) late rate 5.4% when seller on time vs 20.8% when seller late |
 
 
 

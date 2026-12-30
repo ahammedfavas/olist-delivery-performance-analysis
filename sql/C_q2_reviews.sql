@@ -2,8 +2,8 @@
 SELECT is_late,
        COUNT(*)   AS orders,
 	   ROUND(AVG(review_score),2) AS avg_score,
-	   ROUND(100.0*AVG(CASE \WHEN review_score <= 2 THEN 1
-	         ELSE 0 END),2) AS low_review_pct
+	   ROUND(100.0*AVG(CASE WHEN review_score <= 2 THEN 1
+	         ELSE 0 END),1) AS low_review_pct
 FROM master
 WHERE is_late IS NOT NULL AND review_score IS NOT NULL
 GROUP BY is_late;

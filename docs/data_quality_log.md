@@ -220,15 +220,20 @@ Joins (master and order_items views) are done in SQL.
 
 Payments not used: no question (Q1–Q7) needs it.
 
-## Stage 6: Analysis checks (sql/02_analysis_q1_q7.sql)
+## Stage 6: Analysis checks (sql/)
 
 | Question | Filters / definition | Sense check | Result |
 |---|---|---|---|
+
 | Q1 late rate & monthly trend | Delivered orders only (is_late not blank); late = delivered on a later calendar day than promised; monthly trend uses full months only (Jan 2017 – Aug 2018) | delivered orders = 99,441 − 2,965 blanks; 20 months; all late % between 0 and 100 | 96,476 delivered, 6,535 late (6.8%); monthly 1.2%–19.0% |
 
 | Q2 reviews: late vs on-time | Delivered orders with a review (is_late and review_score not blank); latest review per order; low review = 1–2 stars | 89,448 + 6,382 = 95,830 = 96,476 delivered − 646 without a review; scores between 1 and 5 | On-time: avg 4.29, 9.3% low · Late: avg 2.27, 62.4% low |
 
 | Q3 seller vs carrier delay | Seller late = handed to carrier after shipping_limit_date; (a) late orders split by seller_late; (b) delivered orders with known seller_late | (a) 1 + 4,720 + 1,814 = 6,535 late orders (matches Q1); (b) 87,762 + 8,713 = 96,475 = 96,476 − 1 unknown | (a) 72.2% of late orders had an on-time seller, 27.8% a late seller · (b) late rate 5.4% when seller on time vs 20.8% when seller late |
+| Q3c carrier check (slow carrier vs tight promise) | Orders with on-time seller handover and known carrier_days; average carrier_days, late vs on-time; ROUND needs AVG(...)::numeric because carrier_days is double precision | carrier_days confirmed as double precision; averages are positive day counts | On-time 7.6 days vs late 31.1 days in delivery (about 4x), pointing to slow carriers rather than tight promised dates |
 
+| Q4 sellers, states, categories | Delivered only; states from master (≥100 orders); categories and sellers from order_items (≥100 items, counted per item); seller_late_pct = % of items handed over late | 24 states, 54 categories, 236 sellers kept; category avg 6.2%, SD 1.7; late_pct and seller_late_pct differ | States vary most (2.8%–21.4%, North-East worst: AL 21.4%); RJ is high rate (12.1%) and high volume (1,495 late) · categories similar (mostly 4.5–7.9%; audio 11.6% highest) · worst seller a49928bc 21.2% late with 55.8% late handover |
+
+| Q5 freight share | order_items, all items (freight charged at purchase, no is_late filter); freight share = SUM(freight) ÷ SUM(price), not AVG of item shares; groups with ≥100 items | 2,251,910 ÷ 13,591,644 = 16.6%; 54 categories, 24 states kept; avg_price = SUM(price) ÷ items | Overall 16.6% · categories: christmas_supplies 36.7% (avg R$58) highest, computers 4.4% (avg R$1,098) lowest; cheap or bulky items pay the highest share · states: MA 26.3%, RO 24.7%, AM 24.5% highest; RO and AM pay high freight but have low late rates (2.9%, 2.8%) |
 
 

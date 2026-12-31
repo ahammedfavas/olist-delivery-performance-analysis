@@ -17,7 +17,7 @@ For three years I worked as a Sortation Associate at an Amazon UK fulfillment ce
 4. Which sellers, states and product categories cause the most delays?
 5. How much of revenue goes to shipping cost, and which product categories and states have the highest share?
 6. Are orders more likely to arrive late when a Brazilian public holiday falls inside the delivery window (between purchase and the promised date)?
-7. Is lateness higher in peak periods: the Black Friday week (24–30 Nov 2017) and the weeks around public holidays?
+7. Is lateness higher for orders placed during the Black Friday week (24–30 Nov 2017), when order volume peaked?
 
 *Q6–Q7 were added during the analysis, after the date checks showed a strong order peak in Nov 2017.*
 
@@ -39,7 +39,6 @@ Head of Operations (Q1, Q3, Q6, Q7) · Seller Success team (Q4) · Customer Expe
 | Cleaned, validated database | Python (pandas, NumPy), PostgreSQL |
 | SQL analysis and views | SQL |
 | Statistical report with charts | Python (SciPy, statsmodels, Matplotlib, Seaborn) |
-| Validation, seller scorecard, what-if model | Excel |
 | Interactive dashboard | Power BI |
 
 **Data sources:**

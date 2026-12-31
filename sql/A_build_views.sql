@@ -89,3 +89,17 @@ LEFT JOIN sellers s ON i.seller_id = s.seller_id
 LEFT JOIN master m ON i.order_id = m.order_id;
 ---check---
 SELECT COUNT(*), COUNT(*) - COUNT(category) AS no_category FROM order_items;
+--    holiday_in_window: a public holiday falls between purchase and promised date (Q6)
+CREATE or REPLACE VIEW master AS
+SELECT  o.*, c.customer_state, s.n_items, s.total_price, s.total_freight,
+       s.shipping_limit_date, r.review_score,
+       o.order_delivered_carrier_date > s.shipping_limit_date AS seller_late,
+	   EXISTS(SELECT 1 FROM holidays h
+	          WHERE h.date::date BETWEEN o.order_purchase_timestamp::date
+			        AND o.order_estimated_delivery_date::date) AS holiday_in_window
+FROM orders o
+LEFT JOIN customers c ON o.customer_id = c.customer_id
+LEFt JOIN order_items_summary s ON o.order_id = s.order_id
+LEFT JOIN order_reviews_latest r ON o.order_id = r.order_id;
+
+SELECT holiday_in_window, COUNT(*) FROM master GROUP BY holiday_in_window;

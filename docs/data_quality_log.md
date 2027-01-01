@@ -238,3 +238,35 @@ Payments not used: no question (Q1–Q7) needs it.
 | Question | Data / method | Sense check | Result |
 |---|---|---|---|
 | Q2 significance: late vs on-time reviews | master read with pd.read_sql (delivered orders with a review); H0 = same review scores, H1 = late orders lower (one-sided); Mann–Whitney U chosen because review scores are skewed 1–5 ratings (profiling used the median); alpha 0.05 | 89,448 on-time + 6,382 late = 95,830, matches Q2 SQL | Median review 1 (late) vs 5 (on-time); mean 2.27 vs 4.29; p < 0.001, so H0 rejected: late orders get significantly lower reviews, pointing to late delivery as a likely key driver of customer dissatisfaction |
+
+## Stage 8: Power BI (powerbi/olist_delivery_dashboard.pbix)
+
+### Data model
+
+| Step | Decision | Check |
+|---|---|---|
+| Connect | Import master and order_items views from PostgreSQL | master 99,441 rows · order_items 112,650 rows (both match SQL) |
+| Date column | purchase_date (date only) created from order_purchase_timestamp, to link to the calendar | Delivered orders by month add up to 96,476 |
+| Calendar | Dynamic calendar built in Power Query from the first and last purchase dates, covering full years 2016–2018 | Months sort in date order using Month Year Sort |
+| Relationships | Calendar → master → order_items, one-to-many, single direction | Each month shows its own order count |
+
+### DAX measures checked against SQL
+
+| Measure | Definition | Result |
+|---|---|---|
+| Delivered Orders | Orders where is_late is not blank | 96,476 (matches Q1) |
+| Late Orders / Late % | is_late = TRUE ÷ Delivered Orders | 6,535 / 6.8% (matches Q1) |
+| Avg Review | Delivered orders only; 4.09 if undelivered orders are included | 4.16 (consistent with Q2) |
+| Seller Late Share | Late orders with a late seller handover ÷ Late Orders | 27.8% (matches Q3) |
+| Freight % | SUM(freight) ÷ SUM(price), all items | 16.6% (matches Q5) |
+| Item Late % | Late items ÷ delivered items; categories with ≥100 delivered items | audio 11.6% highest (matches Q4) |
+| Category Freight % | Freight % for categories with ≥100 items | christmas_supplies 36.7% highest (matches Q5) |
+
+### Report pages
+
+| Page | Filters | Check |
+|---|---|---|
+| Overview | Monthly trend uses full months only (Jan 2017 – Aug 2018); Sep 2016 had 1 delivered order, which showed a misleading 100% | Nov 2017 = 12.4% (matches Q1) |
+| Drivers | States with ≥100 delivered orders; top 5 categories | 24 states, AL 21.4% highest (matches Q4) |
+
+Note: category is in order_items and cannot filter master (single direction), so category charts use item-level measures, not Late %.
